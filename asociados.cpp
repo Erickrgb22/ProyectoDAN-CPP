@@ -2,6 +2,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include "asociados.h"
 
+// Agrega un asociado al inicio de la lista enlazada.
 void agregarAsociado(Sasociado **p, int cod, char *nom, char *dir, char *tel) {
   Sasociado *nuevo = new Sasociado;
   nuevo->codigo = cod;
@@ -13,6 +14,7 @@ void agregarAsociado(Sasociado **p, int cod, char *nom, char *dir, char *tel) {
   *p = nuevo;
 }
 
+// Busca por código (cod!=-1) o por nombre (nom!=NULL). Retorna NULL si no encuentra.
 Sasociado *buscarAsociado(Sasociado *p, int cod, char *nom) {
   while (p) {
     if ((cod != -1 && p->codigo == cod) || (nom && strcmp(p->nombre, nom) == 0))
@@ -22,6 +24,7 @@ Sasociado *buscarAsociado(Sasociado *p, int cod, char *nom) {
   return NULL;
 }
 
+// Elimina por código. Retorna 1 si eliminó, 0 si no encontró.
 int eliminarAsociado(Sasociado **p, int cod) {
   Sasociado *act = *p, *ant = NULL;
   while (act && act->codigo != cod) {
@@ -38,6 +41,7 @@ int eliminarAsociado(Sasociado **p, int cod) {
   return 1;
 }
 
+// Guarda la lista completa en asociados.txt (sobreescribe).
 void guardarAsociados(Sasociado *p) {
   FILE *f = fopen("asociados.txt", "w");
   if (!f)
@@ -50,6 +54,7 @@ void guardarAsociados(Sasociado *p) {
   fclose(f);
 }
 
+// Carga asociados.txt y construye la lista enlazada.
 void cargarAsociados(Sasociado **p) {
   *p = NULL;
   FILE *f = fopen("asociados.txt", "r");
@@ -85,6 +90,7 @@ void cargarAsociados(Sasociado **p) {
   fclose(f);
 }
 
+// Submenú interactivo de asociados (agregar, buscar, modificar, eliminar, listar).
 void menuAsociados(Sasociado **lista) {
   int op = -1, cod;
   char nom[50], dir[100], tel[20];

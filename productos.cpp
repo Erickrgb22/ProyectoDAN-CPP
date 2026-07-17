@@ -1,6 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include "productos.h"
 
+// Agrega un producto al inicio de la lista enlazada.
 void agregarProducto(Sproducto **p, int cod, char *nom, char *mar, char *desc, float precio) {
   Sproducto *nuevo = new Sproducto;
   nuevo->codigo = cod;
@@ -12,6 +13,7 @@ void agregarProducto(Sproducto **p, int cod, char *nom, char *mar, char *desc, f
   *p = nuevo;
 }
 
+// Busca por código (cod!=-1) o por nombre (nom!=NULL). Retorna NULL si no encuentra.
 Sproducto *buscarProducto(Sproducto *p, int cod, char *nom) {
   while (p) {
     if ((cod != -1 && p->codigo == cod) || (nom && strcmp(p->nombre, nom) == 0))
@@ -21,6 +23,7 @@ Sproducto *buscarProducto(Sproducto *p, int cod, char *nom) {
   return NULL;
 }
 
+// Elimina por código. Retorna 1 si eliminó, 0 si no encontró.
 int eliminarProducto(Sproducto **p, int cod) {
   Sproducto *act = *p, *ant = NULL;
   while (act && act->codigo != cod) {
@@ -37,6 +40,7 @@ int eliminarProducto(Sproducto **p, int cod) {
   return 1;
 }
 
+// Guarda la lista completa en productos.txt (sobreescribe).
 void guardarProductos(Sproducto *p) {
   FILE *f = fopen("productos.txt", "w");
   if (!f)
@@ -49,6 +53,7 @@ void guardarProductos(Sproducto *p) {
   fclose(f);
 }
 
+// Carga productos.txt y construye la lista enlazada.
 void cargarProductos(Sproducto **p) {
   *p = NULL;
   FILE *f = fopen("productos.txt", "r");
@@ -86,6 +91,7 @@ void cargarProductos(Sproducto **p) {
   fclose(f);
 }
 
+// Submenú interactivo de productos (agregar, buscar, modificar, eliminar, listar).
 void menuProductos(Sproducto **lista) {
   int op = -1, cod;
   char nom[50], mar[50], desc[100];

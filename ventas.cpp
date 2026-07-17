@@ -3,6 +3,7 @@
 #include "asociados.h"
 #include "productos.h"
 
+// Retorna el próximo número de operación (máximo actual + 1).
 int siguienteNumOperacion(Sasociado *listaAsociados) {
   int max = 0;
   while (listaAsociados) {
@@ -17,6 +18,7 @@ int siguienteNumOperacion(Sasociado *listaAsociados) {
   return max + 1;
 }
 
+// Guarda todas las ventas de todos los asociados en ventas.txt (sobreescribe).
 void guardarVentas(Sasociado *listaAsociados) {
   FILE *f = fopen("ventas.txt", "w");
   if (!f)
@@ -33,6 +35,7 @@ void guardarVentas(Sasociado *listaAsociados) {
   fclose(f);
 }
 
+// Lee ventas.txt y vincula cada venta al asociado correspondiente (pventas).
 void cargarVentas(Sasociado **listaAsociados) {
   FILE *f = fopen("ventas.txt", "r");
   if (!f)
@@ -64,6 +67,7 @@ void cargarVentas(Sasociado **listaAsociados) {
   fclose(f);
 }
 
+// Agrega una venta: busca producto, toma precio del registro, valida fecha (Enter = hoy).
 void agregarVenta(Sasociado *listaAsociados, Sasociado *vendedor, Sproducto *listaProductos) {
   int codProd;
   char nomProd[50];
@@ -124,7 +128,7 @@ void agregarVenta(Sasociado *listaAsociados, Sasociado *vendedor, Sproducto *lis
   strcpy(nueva->fecha, fecha);
   nueva->prventas = vendedor->pventas;
   vendedor->pventas = nueva;
-  guardarVentas(vendedor);
+  guardarVentas(listaAsociados);
 
   limpiar_pantalla();
   printf("[+] Venta registrada. Num Operacion: %d\n", numOp);
@@ -135,6 +139,7 @@ void agregarVenta(Sasociado *listaAsociados, Sasociado *vendedor, Sproducto *lis
   pausar_y_limpiar();
 }
 
+// Consulta una venta por número de operación y muestra todos los datos.
 void consultarVenta(Sasociado *vendedor, Sproducto *listaProductos) {
   printf("Numero de operacion: ");
   int numOp = leerEntero();
@@ -165,6 +170,7 @@ void consultarVenta(Sasociado *vendedor, Sproducto *listaProductos) {
   pausar_y_limpiar();
 }
 
+// Elimina una venta por número de operación y guarda a archivo.
 void eliminarVenta(Sasociado *vendedor) {
   printf("Numero de operacion a eliminar: ");
   int numOp = leerEntero();
@@ -190,6 +196,7 @@ void eliminarVenta(Sasociado *vendedor) {
   pausar_y_limpiar();
 }
 
+// Muestra ventas del vendedor en un rango de fechas (DD/MM/AAAA), ordenadas por operación.
 void mostrarVentasRango(Sasociado *vendedor, Sproducto *listaProductos) {
   char fechaInicio[12], fechaFin[12];
   do {
@@ -232,6 +239,7 @@ void mostrarVentasRango(Sasociado *vendedor, Sproducto *listaProductos) {
   pausar_y_limpiar();
 }
 
+// Submenú de ventas: selección de vendedor + CRUD de ventas.
 void menuVentas(Sasociado **listaAsociados, Sproducto *listaProductos) {
   int op = -1;
   while (op != 0) {

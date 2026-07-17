@@ -1,10 +1,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include "utils.h"
 #include <stdio.h>
-#include <stdlib.h> // Necesaria para strtol si nesto no puedo hacer la validacion en leerEntero()
-#include <string.h> // Necesaria para strcspn sin esto no puedo validar en leerCadena()
-// funcion con directiva de compilacion, si es windows usa comando cls si basado
-// en UNIX usa clear
+#include <stdlib.h>
+#include <string.h>
+
+// Limpia la pantalla (cls en Windows, clear en Unix)
 void limpiar_pantalla() {
 #ifdef _WIN32
   system("cls");
@@ -13,104 +13,61 @@ void limpiar_pantalla() {
 #endif
 }
 
+// Descarta caracteres pendientes en stdin
 void limpiar_buffer() {
   int c;
   while ((c = getchar()) != '\n' && c != EOF)
     ;
 }
 
+// Pausa hasta Enter y limpia pantalla
 void pausar_y_limpiar() {
   printf("\nPresione Enter para continuar...");
   getchar();
   limpiar_pantalla();
 }
 
-// @EliezerDaniel
-/* Esta funcion es para leer un numero entero, exclusivamente un numero entero y
- * POSITIVO Solamente NUMEROS ENTEROS, Y obliga a su correcta insercion, no
- * permite buffer vacio o nuevas lineas vacias
- */
-
+// Lee un entero positivo validado. Reintenta hasta obtener uno válido.
 int leerEntero() {
-  long valor; // strol devuelve un long despues lo castearemos a un interger
-  char buffer[100]; // se coloca un limite de 100 para evitar problemas de
-                    // overflow
-  char *resto; // es el puntero que usa strtol para validar si el cursor quedo
-               // sobre una letra
+  long valor;
+  char buffer[100];
+  char *resto;
 
-  while (1) { // inicio del bucle
-    if (fgets(buffer, sizeof(buffer), stdin) ==
-        NULL) // obtiene el texto del terminal
+  while (1) {
+    if (fgets(buffer, sizeof(buffer), stdin) == NULL)
       return 0;
-    if (buffer[0] == '\n') { // si el buffer solo tiene un caracter de nueva
-                             // linea imprime un mensaje de warning
+    if (buffer[0] == '\n') {
       printf("[!] Dejo vacio el campo, debe ingresar un valor por favor: ");
       continue;
     }
-    valor = strtol(
-        buffer, &resto,
-        10); // parsea el buffer en busca exclusivamente de numeros enteros
-    if (resto == buffer ||
-        (*resto != '\n' &&
-         *resto != '\0')) { // si hay otros caracteres diferentes de numeros
-                            // muestra un warning
+    valor = strtol(buffer, &resto, 10);
+    if (resto == buffer || (*resto != '\n' && *resto != '\0')) {
       printf("[!] Entrada invalida solo se permiten numeros: ");
       continue;
     }
-    if (valor <
-        0) { // si el numero entero ingresado es negativo imprime un warning
+    if (valor < 0) {
       printf("[!] El numero no puede ser negativo: ");
       continue;
     }
-    return int(valor); // si pasa todas la validaciones devuelve el entero, aca
-                       // es donde dije que se iba a castear como un int
-    printf("[!] Entrada invalida. Ingrese un numero entero: ");
+    return int(valor);
   }
 }
 
-// funcion vieja bug, lee el return y no devuelve mensaje de warning
-/*
-int leerEntero() {
-  int valor;
-  while (scanf("%d", &valor) != 1) {
-    printf("[!] Entrada invalida. Ingrese un numero entero: ");
-    limpiar_buffer();
-  }
-  limpiar_buffer();
-  return valor;
-}
-*/
-
+// Lee una cadena no vacía. Reintenta si el usuario presiona Enter sin texto.
 void leerCadena(char *destino, int tam) {
   while (1) {
-    if (fgets(destino, tam, stdin) == NULL) {
+    if (fgets(destino, tam, stdin) == NULL)
       return;
-    }
-
-    // Evaluamos si el primer carácter es el Enter si no es pues imprime un
-    // warning
     if (destino[0] == '\n') {
       printf("[!] Epa, esta vacio. Ingresa algo por favor: ");
-      continue; // Volvemos a pedir la entrada
+      continue;
     }
-
-    // Si pasamos la validación, quitamos el '\n' y lo cambiamos por '\0'
     destino[strcspn(destino, "\n")] = 0;
-
-    // Salimos del ciclo porque ya leímos una cadena válida
     break;
   }
 }
 
-// Funcion vieja tiene un bug que hace que ingrese un /n en el archivo de texto
-// plano
-/*
-void leerCadena(char *destino, int tam) {
-  fgets(destino, tam, stdin);
-  destino[strcspn(destino, "\n")] = 0;
-}
-*/
-
+// Valida fecha en formato DD/MM/AAAA (día 1-31, mes 1-12, año 1-9999, bisiesto).
 int validarFecha(char *fecha) {
   if (strlen(fecha) != 10)
     return 0;
@@ -134,6 +91,7 @@ int validarFecha(char *fecha) {
   return 1;
 }
 
+// Compara dos fechas DD/MM/AAAA. Retorna -1, 0, o 1.
 int compararFechas(char *f1, char *f2) {
   struct tm t1 = {0}, t2 = {0};
   sscanf(f1, "%d/%d/%d", &t1.tm_mday, &t1.tm_mon, &t1.tm_year);
@@ -151,6 +109,7 @@ int compararFechas(char *f1, char *f2) {
   return 0;
 }
 
+// Escribe la fecha actual del sistema en formato DD/MM/AAAA.
 void fechaHoy(char *destino) {
   time_t now = time(NULL);
   struct tm *t = localtime(&now);

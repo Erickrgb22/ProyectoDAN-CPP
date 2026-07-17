@@ -23,6 +23,7 @@
 
 using namespace std;
 
+// Punto de entrada: carga datos desde archivos y ejecuta el menú principal.
 int main() {
   Sproducto *listaProductos = NULL;
   Sasociado *listaAsociados = NULL;
