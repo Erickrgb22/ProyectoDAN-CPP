@@ -142,14 +142,61 @@ void menuAsociados(Sasociado **lista) {
       cod = leerEntero();
       b = buscarAsociado(*lista, cod, NULL);
       if (b) {
-        printf("Nuevo Nombre: ");
-        leerCadena(b->nombre, 50);
-        printf("Nueva Direccion: ");
-        leerCadena(b->direccion, 100);
-        printf("Nuevo Telefono: ");
-        leerCadena(b->telefono, 20);
-        guardarAsociados(*lista);
-        printf("[+] Modificado.\n");
+        int mop = -1;
+        while (mop != 0) {
+          limpiar_pantalla();
+          printf("--- ASOCIADO: %s (Cod: %d) ---\n", b->nombre, b->codigo);
+          printf("1. Nombre\n2. Direccion\n3. Telefono\n"
+                 "4. Modificar todo\n0. Cancelar\nOpcion: ");
+          mop = leerEntero();
+          limpiar_pantalla();
+          if (mop == 1) {
+            printf("Nuevo Nombre: ");
+            leerCadena(b->nombre, 50);
+            guardarAsociados(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 2) {
+            printf("Nueva Direccion: ");
+            leerCadena(b->direccion, 100);
+            guardarAsociados(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 3) {
+            printf("Nuevo Telefono: ");
+            while (1) {
+              leerCadena(b->telefono, 20);
+              if (strlen(b->telefono) >= 11)
+                break;
+              printf("[!] Error el numero de telefono debe constar de al menos "
+                     "11 digitos\n[!] Nuevo Telefono: ");
+            }
+            guardarAsociados(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 4) {
+            printf("Nuevo Nombre: ");
+            leerCadena(b->nombre, 50);
+            printf("Nueva Direccion: ");
+            leerCadena(b->direccion, 100);
+            printf("Nuevo Telefono: ");
+            while (1) {
+              leerCadena(b->telefono, 20);
+              if (strlen(b->telefono) >= 11)
+                break;
+              printf("[!] Error el numero de telefono debe constar de al menos "
+                     "11 digitos\n[!] Nuevo Telefono: ");
+            }
+            guardarAsociados(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop != 0)
+            printf("[!] Opcion invalida.\n");
+        }
       } else
         printf("[!] No encontrado.\n");
       pausar_y_limpiar();

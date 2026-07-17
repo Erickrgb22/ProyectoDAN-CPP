@@ -28,12 +28,13 @@ int main() {
   Sasociado *listaAsociados = NULL;
   cargarProductos(&listaProductos);
   cargarAsociados(&listaAsociados);
+  cargarVentas(&listaAsociados);
 
   int op = -1;
   while (op != 0) {
     limpiar_pantalla();
-    printf("=== CONTROL DIRVEN ===\n1. Asociados\n2. Productos\n3. Ventas "
-           "(Etapa 2)\n0. Salir\nOpcion: ");
+    printf("=== CONTROL DIRVEN ===\n1. Asociados\n2. Productos\n3. Ventas\n"
+           "0. Salir\nOpcion: ");
     op = leerEntero();
     limpiar_pantalla();
 
@@ -41,10 +42,8 @@ int main() {
       menuAsociados(&listaAsociados);
     else if (op == 2)
       menuProductos(&listaProductos);
-    else if (op == 3) {
-      printf("[!] Ventas no disponible en Etapa 1.\n");
-      pausar_y_limpiar();
-    }
+    else if (op == 3)
+      menuVentas(&listaAsociados, listaProductos);
   }
 
   return 0;

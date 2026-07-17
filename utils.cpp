@@ -110,3 +110,50 @@ void leerCadena(char *destino, int tam) {
   destino[strcspn(destino, "\n")] = 0;
 }
 */
+
+int validarFecha(char *fecha) {
+  if (strlen(fecha) != 10)
+    return 0;
+  if (fecha[2] != '/' || fecha[5] != '/')
+    return 0;
+  char dia[3] = {fecha[0], fecha[1], '\0'};
+  char mes[3] = {fecha[3], fecha[4], '\0'};
+  char anio[5] = {fecha[6], fecha[7], fecha[8], fecha[9], '\0'};
+  int d = atoi(dia);
+  int m = atoi(mes);
+  int a = atoi(anio);
+  if (a < 1 || a > 9999)
+    return 0;
+  if (m < 1 || m > 12)
+    return 0;
+  int diasMes[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  if (m == 2 && ((a % 4 == 0 && a % 100 != 0) || a % 400 == 0))
+    diasMes[1] = 29;
+  if (d < 1 || d > diasMes[m - 1])
+    return 0;
+  return 1;
+}
+
+int compararFechas(char *f1, char *f2) {
+  struct tm t1 = {0}, t2 = {0};
+  sscanf(f1, "%d/%d/%d", &t1.tm_mday, &t1.tm_mon, &t1.tm_year);
+  sscanf(f2, "%d/%d/%d", &t2.tm_mday, &t2.tm_mon, &t2.tm_year);
+  t1.tm_mon -= 1;
+  t2.tm_mon -= 1;
+  t1.tm_year -= 1900;
+  t2.tm_year -= 1900;
+  time_t v1 = mktime(&t1);
+  time_t v2 = mktime(&t2);
+  if (v1 < v2)
+    return -1;
+  if (v1 > v2)
+    return 1;
+  return 0;
+}
+
+void fechaHoy(char *destino) {
+  time_t now = time(NULL);
+  struct tm *t = localtime(&now);
+  sprintf(destino, "%02d/%02d/%04d", t->tm_mday, t->tm_mon + 1,
+          t->tm_year + 1900);
+}

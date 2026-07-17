@@ -1,12 +1,13 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include "productos.h"
 
-void agregarProducto(Sproducto **p, int cod, char *nom, char *mar, char *desc) {
+void agregarProducto(Sproducto **p, int cod, char *nom, char *mar, char *desc, float precio) {
   Sproducto *nuevo = new Sproducto;
   nuevo->codigo = cod;
   strcpy(nuevo->nombre, nom);
   strcpy(nuevo->marca, mar);
   strcpy(nuevo->descripcion, desc);
+  nuevo->precio = precio;
   nuevo->psig = *p;
   *p = nuevo;
 }
@@ -41,8 +42,8 @@ void guardarProductos(Sproducto *p) {
   if (!f)
     return;
   while (p) {
-    fprintf(f, "%d\n%s\n%s\n%s\n", p->codigo, p->nombre, p->marca,
-            p->descripcion);
+    fprintf(f, "%d\n%s\n%s\n%s\n%.2f\n", p->codigo, p->nombre, p->marca,
+            p->descripcion, p->precio);
     p = p->psig;
   }
   fclose(f);
@@ -55,6 +56,7 @@ void cargarProductos(Sproducto **p) {
     return;
   char nom[50], mar[50], desc[100];
   int cod;
+  float precio;
   while (fscanf(f, "%d\n", &cod) == 1) {
     fgets(nom, 50, f);
     nom[strcspn(nom, "\n")] = 0;
@@ -62,12 +64,14 @@ void cargarProductos(Sproducto **p) {
     mar[strcspn(mar, "\n")] = 0;
     fgets(desc, 100, f);
     desc[strcspn(desc, "\n")] = 0;
+    fscanf(f, "%f\n", &precio);
 
     Sproducto *nuevo = new Sproducto;
     nuevo->codigo = cod;
     strcpy(nuevo->nombre, nom);
     strcpy(nuevo->marca, mar);
     strcpy(nuevo->descripcion, desc);
+    nuevo->precio = precio;
     nuevo->psig = NULL;
 
     if (*p == NULL) {
@@ -85,6 +89,7 @@ void cargarProductos(Sproducto **p) {
 void menuProductos(Sproducto **lista) {
   int op = -1, cod;
   char nom[50], mar[50], desc[100];
+  float precio;
   Sproducto *b;
   while (op != 0) {
     limpiar_pantalla();
@@ -105,7 +110,10 @@ void menuProductos(Sproducto **lista) {
         leerCadena(mar, 50);
         printf("Desc: ");
         leerCadena(desc, 100);
-        agregarProducto(lista, cod, nom, mar, desc);
+        printf("Precio: ");
+        scanf("%f", &precio);
+        limpiar_buffer();
+        agregarProducto(lista, cod, nom, mar, desc, precio);
         guardarProductos(*lista);
         printf("[+] Registrado.\n");
       }
@@ -121,8 +129,8 @@ void menuProductos(Sproducto **lista) {
         b = buscarProducto(*lista, -1, nom);
       }
       if (b)
-        printf("\n[i] Cod: %d | Nom: %s | Mar: %s | Desc: %s\n", b->codigo,
-               b->nombre, b->marca, b->descripcion);
+        printf("\n[i] Cod: %d | Nom: %s | Mar: %s | Desc: %s | Precio: %.2f\n", b->codigo,
+               b->nombre, b->marca, b->descripcion, b->precio);
       else
         printf("[!] No encontrado.\n");
       pausar_y_limpiar();
@@ -131,14 +139,60 @@ void menuProductos(Sproducto **lista) {
       cod = leerEntero();
       b = buscarProducto(*lista, cod, NULL);
       if (b) {
-        printf("Nuevo Nombre: ");
-        leerCadena(b->nombre, 50);
-        printf("Nueva Marca: ");
-        leerCadena(b->marca, 50);
-        printf("Nueva Desc: ");
-        leerCadena(b->descripcion, 100);
-        guardarProductos(*lista);
-        printf("[+] Modificado.\n");
+        int mop = -1;
+        while (mop != 0) {
+          limpiar_pantalla();
+          printf("--- PRODUCTO: %s (Cod: %d) ---\n", b->nombre, b->codigo);
+          printf("1. Nombre\n2. Marca\n3. Descripcion\n4. Precio\n"
+                 "5. Modificar todo\n0. Cancelar\nOpcion: ");
+          mop = leerEntero();
+          limpiar_pantalla();
+          if (mop == 1) {
+            printf("Nuevo Nombre: ");
+            leerCadena(b->nombre, 50);
+            guardarProductos(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 2) {
+            printf("Nueva Marca: ");
+            leerCadena(b->marca, 50);
+            guardarProductos(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 3) {
+            printf("Nueva Descripcion: ");
+            leerCadena(b->descripcion, 100);
+            guardarProductos(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 4) {
+            printf("Nuevo Precio: ");
+            scanf("%f", &b->precio);
+            limpiar_buffer();
+            guardarProductos(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop == 5) {
+            printf("Nuevo Nombre: ");
+            leerCadena(b->nombre, 50);
+            printf("Nueva Marca: ");
+            leerCadena(b->marca, 50);
+            printf("Nueva Descripcion: ");
+            leerCadena(b->descripcion, 100);
+            printf("Nuevo Precio: ");
+            scanf("%f", &b->precio);
+            limpiar_buffer();
+            guardarProductos(*lista);
+            printf("[+] Modificado.\n");
+            pausar_y_limpiar();
+            break;
+          } else if (mop != 0)
+            printf("[!] Opcion invalida.\n");
+        }
       } else
         printf("[!] No encontrado.\n");
       pausar_y_limpiar();
@@ -156,8 +210,8 @@ void menuProductos(Sproducto **lista) {
       if (!act)
         printf("[i] Vacio.\n");
       while (act) {
-        printf("Cod: %d | %s | %s | %s\n", act->codigo, act->nombre, act->marca,
-               act->descripcion);
+        printf("Cod: %d | %s | %s | %s | Precio: %.2f\n", act->codigo, act->nombre, act->marca,
+               act->descripcion, act->precio);
         act = act->psig;
       }
       pausar_y_limpiar();
